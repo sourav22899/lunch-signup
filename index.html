@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OM Seminar Lunch Signup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --card: #FFFFFF;
+      --ink: #1A1A1A;
+      --ink-soft: #6B6560;
+      --accent: #C2410C;
+      --accent-light: #FFF0E8;
+      --border: #E8E4DF;
+      --green: #15803D;
+      --green-light: #E8F5EE;
+      --yellow: #A16207;
+      --yellow-light: #FEF9E7;
+      --red: #B91C1C;
+      --red-light: #FEF2F2;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-lg: 0 4px 16px rgba(0,0,0,0.08);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .header {
+      padding: 3rem 1.5rem 2rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      background: white;
+    }
+    .header-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+    .header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2rem;
+      font-weight: 400;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+    .header p {
+      color: var(--ink-soft);
+      font-size: 0.95rem;
+      margin-top: 0.5rem;
+      max-width: 420px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Main container */
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 4rem;
+    }
+
+    /* Lunch card */
+    .lunch-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 0.75rem;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: box-shadow 0.2s, border-color 0.2s;
+      position: relative;
+    }
+    .lunch-card:hover {
+      box-shadow: var(--shadow-lg);
+      border-color: #D4CFC9;
+    }
+    .lunch-card.past {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .lunch-card.full {
+      border-color: var(--border);
+    }
+
+    .lunch-date {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 0.35rem;
+    }
+    .lunch-speaker {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.25rem;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+    .lunch-affil {
+      color: var(--ink-soft);
+      font-size: 0.85rem;
+      margin-top: 0.15rem;
+    }
+    .lunch-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.85rem;
+    }
+    .spots-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .spots-badge.open { background: var(--green-light); color: var(--green); }
+    .spots-badge.low { background: var(--yellow-light); color: var(--yellow); }
+    .spots-badge.full { background: var(--red-light); color: var(--red); }
+
+    .signup-arrow {
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* Modal overlay */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0,0,0,0.35);
+      backdrop-filter: blur(4px);
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: white;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 440px;
+      padding: 2rem;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+      position: relative;
+      animation: modal-in 0.25s ease;
+    }
+    @keyframes modal-in {
+      from { opacity: 0; transform: translateY(12px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      color: var(--ink-soft);
+      cursor: pointer;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: background 0.15s;
+    }
+    .modal-close:hover { background: var(--bg); }
+
+    .modal-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.35rem;
+      margin-bottom: 0.2rem;
+    }
+    .modal-subtitle {
+      font-size: 0.85rem;
+      color: var(--ink-soft);
+      margin-bottom: 1.5rem;
+    }
+
+    /* Form */
+    .form-group { margin-bottom: 1rem; }
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: var(--ink);
+    }
+    .form-input {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--ink);
+      transition: border-color 0.2s;
+      background: var(--bg);
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: white;
+    }
+    .form-input::placeholder { color: #B5AFA8; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.7rem 1.4rem;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      width: 100%;
+    }
+    .btn-primary:hover { background: #A93B0B; }
+    .btn-primary:disabled {
+      background: #D4CFC9;
+      cursor: not-allowed;
+    }
+    .btn-danger {
+      background: var(--red-light);
+      color: var(--red);
+    }
+    .btn-danger:hover { background: #FDE8E8; }
+
+    /* Success / manage views */
+    .success-view, .manage-view { text-align: center; }
+    .success-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--green-light);
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      margin: 0 auto 1rem;
+    }
+    .token-box {
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      margin: 1rem 0;
+      font-size: 0.78rem;
+      word-break: break-all;
+      color: var(--ink-soft);
+      line-height: 1.5;
+    }
+    .token-box strong {
+      display: block;
+      color: var(--ink);
+      font-size: 0.8rem;
+      margin-bottom: 0.3rem;
+    }
+    .copy-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.78rem;
+      font-family: inherit;
+      cursor: pointer;
+      color: var(--ink-soft);
+      margin-top: 0.5rem;
+    }
+    .copy-btn:hover { background: var(--bg); }
+
+    /* Manage link in footer */
+    .footer {
+      text-align: center;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+    .manage-link {
+      font-size: 0.85rem;
+      color: var(--ink-soft);
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      background: none;
+      border: none;
+      font-family: inherit;
+    }
+    .manage-link:hover { color: var(--accent); }
+
+    /* Error */
+    .form-error {
+      font-size: 0.82rem;
+      color: var(--red);
+      margin-top: 0.5rem;
+      display: none;
+    }
+
+    /* Loading */
+    .loading {
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--ink-soft);
+    }
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 1rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Responsive */
+    @media (max-width: 500px) {
+      .header h1 { font-size: 1.6rem; }
+      .modal { padding: 1.5rem; }
+      .container { padding: 1rem 0.75rem 3rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-label">Spring 2026</div>
+    <h1>OM Seminar Lunch</h1>
+    <p>Sign up to join a small-group lunch with our visiting speakers. 5 spots each.</p>
+  </div>
+
+  <div class="container">
+    <div id="lunch-list" class="loading">
+      <div class="spinner"></div>
+      Loading lunches…
+    </div>
+
+    <div class="footer">
+      <button class="manage-link" onclick="openManageModal()">
+        Have a booking? Manage or cancel it →
+      </button>
+    </div>
+  </div>
+
+  <!-- Signup Modal -->
+  <div class="modal-overlay" id="signup-modal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('signup-modal')">&times;</button>
+
+      <!-- Form view -->
+      <div id="signup-form-view">
+        <div class="modal-title" id="modal-speaker"></div>
+        <div class="modal-subtitle" id="modal-date"></div>
+
+        <div class="form-group">
+          <label class="form-label" for="signup-name">Your name</label>
+          <input class="form-input" type="text" id="signup-name" placeholder="e.g. Alex Chen">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="signup-email">Email</label>
+          <input class="form-input" type="email" id="signup-email" placeholder="you@university.edu">
+        </div>
+        <div class="form-error" id="signup-error"></div>
+        <button class="btn btn-primary" id="signup-btn" onclick="submitSignup()">Sign up</button>
+      </div>
+
+      <!-- Success view -->
+      <div id="signup-success-view" class="success-view" style="display:none;">
+        <div class="success-icon">✓</div>
+        <div class="modal-title">You're in!</div>
+        <div class="modal-subtitle">Your spot is confirmed.</div>
+        <div class="token-box">
+          <strong>⚠ Save this link to modify or cancel:</strong>
+          <span id="cancel-link-text"></span>
+          <br>
+          <button class="copy-btn" onclick="copyToken()">Copy link</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Modal -->
+  <div class="modal-overlay" id="manage-modal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('manage-modal')">&times;</button>
+
+      <!-- Token entry -->
+      <div id="manage-entry-view">
+        <div class="modal-title">Manage your booking</div>
+        <div class="modal-subtitle">Paste your cancel/edit link or token below.</div>
+        <div class="form-group">
+          <label class="form-label" for="manage-token">Your link or token</label>
+          <input class="form-input" type="text" id="manage-token" placeholder="Paste your link here…">
+        </div>
+        <div class="form-error" id="manage-error"></div>
+        <button class="btn btn-primary" onclick="lookupBooking()">Look up booking</button>
+      </div>
+
+      <!-- Booking details -->
+      <div id="manage-detail-view" class="manage-view" style="display:none;">
+        <div class="modal-title" style="margin-bottom:0.5rem;">Your booking</div>
+        <div id="manage-info" style="font-size:0.9rem; color:var(--ink-soft); margin-bottom:1.25rem;"></div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit-name">Name</label>
+          <input class="form-input" type="text" id="edit-name">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="edit-email">Email</label>
+          <input class="form-input" type="email" id="edit-email">
+        </div>
+        <div class="form-error" id="edit-error"></div>
+        <div style="display:flex; gap:0.75rem; margin-top:0.25rem;">
+          <button class="btn btn-primary" style="flex:1" onclick="updateBooking()">Save changes</button>
+          <button class="btn btn-danger" onclick="cancelBooking()">Cancel spot</button>
+        </div>
+      </div>
+
+      <!-- Cancelled confirmation -->
+      <div id="manage-cancelled-view" class="success-view" style="display:none;">
+        <div class="success-icon" style="background:var(--red-light); color:var(--red);">✕</div>
+        <div class="modal-title">Booking cancelled</div>
+        <div class="modal-subtitle">Your spot has been freed up.</div>
+      </div>
+
+      <!-- Updated confirmation -->
+      <div id="manage-updated-view" class="success-view" style="display:none;">
+        <div class="success-icon">✓</div>
+        <div class="modal-title">Booking updated</div>
+        <div class="modal-subtitle">Your changes have been saved.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Supabase JS -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+  <script>
+    // ========================
+    // CONFIG — Your Supabase credentials
+    // ========================
+    const SUPABASE_URL = 'https://raimjgnuadbpddvfrqen.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJhaW1qZ251YWRicGRkdmZycWVuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE0NjMzMDMsImV4cCI6MjA4NzAzOTMwM30.CjSbnKj524oknm7HtBfGhr74vqdKiSAPo1ba-hbZYTc';
+
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // ========================
+    // STATE
+    // ========================
+    let lunches = [];
+    let signupCounts = {};
+    let selectedLunchId = null;
+    let currentBooking = null;
+
+    // ========================
+    // INIT
+    // ========================
+    async function init() {
+      await loadLunches();
+      await loadCounts();
+      renderLunches();
+      subscribeRealtime();
+
+      // Check URL for token (e.g., ?token=abc-def)
+      const params = new URLSearchParams(window.location.search);
+      const token = params.get('token');
+      if (token) {
+        document.getElementById('manage-token').value = token;
+        openManageModal();
+        lookupBooking();
+      }
+    }
+
+    async function loadLunches() {
+      const { data, error } = await supabase
+        .from('lunches')
+        .select('*')
+        .order('date', { ascending: true });
+      if (data) lunches = data;
+    }
+
+    async function loadCounts() {
+      const { data, error } = await supabase.rpc('get_lunch_counts');
+      signupCounts = {};
+      if (data) {
+        data.forEach(r => { signupCounts[r.lunch_id] = Number(r.signup_count); });
+      }
+    }
+
+    // ========================
+    // RENDER
+    // ========================
+    function renderLunches() {
+      const container = document.getElementById('lunch-list');
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      container.innerHTML = lunches.map(lunch => {
+        const count = signupCounts[lunch.id] || 0;
+        const max = lunch.max_guests;
+        const spotsLeft = max - count;
+        const lunchDate = new Date(lunch.date + 'T12:00:00');
+        const isPast = lunchDate < today;
+        const isFull = spotsLeft <= 0;
+
+        let badgeClass = 'open';
+        let badgeText = `${spotsLeft} spot${spotsLeft !== 1 ? 's' : ''} left`;
+        if (spotsLeft <= 2 && spotsLeft > 0) { badgeClass = 'low'; }
+        if (isFull) { badgeClass = 'full'; badgeText = 'Full'; }
+
+        const dateStr = lunchDate.toLocaleDateString('en-US', {
+          weekday: 'long', month: 'long', day: 'numeric'
+        });
+
+        return `
+          <div class="lunch-card ${isPast ? 'past' : ''} ${isFull ? 'full' : ''}"
+               onclick="${!isPast && !isFull ? `openSignup('${lunch.id}')` : ''}">
+            <div class="lunch-date">${dateStr}</div>
+            <div class="lunch-speaker">${lunch.speaker_name}</div>
+            <div class="lunch-affil">${lunch.speaker_affiliation}</div>
+            <div class="lunch-meta">
+              <span class="spots-badge ${badgeClass}">${badgeText}</span>
+              ${!isPast && !isFull ? '<span class="signup-arrow">Sign up →</span>' : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ========================
+    // REALTIME
+    // ========================
+    function subscribeRealtime() {
+      supabase
+        .channel('signups-changes')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'signups' }, async () => {
+          await loadCounts();
+          renderLunches();
+        })
+        .subscribe();
+    }
+
+    // ========================
+    // SIGNUP FLOW
+    // ========================
+    function openSignup(lunchId) {
+      selectedLunchId = lunchId;
+      const lunch = lunches.find(l => l.id === lunchId);
+      if (!lunch) return;
+
+      const dateStr = new Date(lunch.date + 'T12:00:00').toLocaleDateString('en-US', {
+        weekday: 'long', month: 'long', day: 'numeric'
+      });
+
+      document.getElementById('modal-speaker').textContent = `Lunch with ${lunch.speaker_name}`;
+      document.getElementById('modal-date').textContent = `${dateStr} · ${lunch.speaker_affiliation}`;
+      document.getElementById('signup-name').value = '';
+      document.getElementById('signup-email').value = '';
+      document.getElementById('signup-error').style.display = 'none';
+      document.getElementById('signup-form-view').style.display = 'block';
+      document.getElementById('signup-success-view').style.display = 'none';
+      document.getElementById('signup-btn').disabled = false;
+
+      document.getElementById('signup-modal').classList.add('active');
+    }
+
+    async function submitSignup() {
+      const name = document.getElementById('signup-name').value.trim();
+      const email = document.getElementById('signup-email').value.trim();
+      const errEl = document.getElementById('signup-error');
+      const btn = document.getElementById('signup-btn');
+
+      if (!name || !email) {
+        errEl.textContent = 'Please fill in both fields.';
+        errEl.style.display = 'block';
+        return;
+      }
+      if (!email.includes('@')) {
+        errEl.textContent = 'Please enter a valid email.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Signing up…';
+
+      // Check spots
+      await loadCounts();
+      const lunch = lunches.find(l => l.id === selectedLunchId);
+      const count = signupCounts[selectedLunchId] || 0;
+      if (count >= lunch.max_guests) {
+        errEl.textContent = 'Sorry, this lunch just filled up!';
+        errEl.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Sign up';
+        renderLunches();
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from('signups')
+        .insert({ lunch_id: selectedLunchId, name, email })
+        .select()
+        .single();
+
+      if (error) {
+        if (error.code === '23505') {
+          errEl.textContent = 'This email is already signed up for this lunch.';
+        } else {
+          errEl.textContent = 'Something went wrong. Please try again.';
+        }
+        errEl.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Sign up';
+        return;
+      }
+
+      // Show success
+      const baseUrl = window.location.origin + window.location.pathname;
+      const cancelLink = `${baseUrl}?token=${data.cancel_token}`;
+      document.getElementById('cancel-link-text').textContent = cancelLink;
+
+      document.getElementById('signup-form-view').style.display = 'none';
+      document.getElementById('signup-success-view').style.display = 'block';
+
+      await loadCounts();
+      renderLunches();
+    }
+
+    function copyToken() {
+      const link = document.getElementById('cancel-link-text').textContent;
+      navigator.clipboard.writeText(link).then(() => {
+        const btn = document.querySelector('.copy-btn');
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy link'; }, 2000);
+      });
+    }
+
+    // ========================
+    // MANAGE / CANCEL FLOW
+    // ========================
+    function openManageModal() {
+      document.getElementById('manage-entry-view').style.display = 'block';
+      document.getElementById('manage-detail-view').style.display = 'none';
+      document.getElementById('manage-cancelled-view').style.display = 'none';
+      document.getElementById('manage-updated-view').style.display = 'none';
+      document.getElementById('manage-error').style.display = 'none';
+      document.getElementById('manage-modal').classList.add('active');
+    }
+
+    async function lookupBooking() {
+      let tokenInput = document.getElementById('manage-token').value.trim();
+      const errEl = document.getElementById('manage-error');
+
+      // Extract token from URL if full link pasted
+      try {
+        const url = new URL(tokenInput);
+        const t = url.searchParams.get('token');
+        if (t) tokenInput = t;
+      } catch (_) {}
+
+      if (!tokenInput) {
+        errEl.textContent = 'Please enter your token or link.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      const { data, error } = await supabase.rpc('get_signup_by_token', { token: tokenInput });
+
+      if (error || !data || data.length === 0) {
+        errEl.textContent = 'No booking found for this token.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      currentBooking = data[0];
+      const lunch = lunches.find(l => l.id === currentBooking.lunch_id);
+      const dateStr = lunch ? new Date(lunch.date + 'T12:00:00').toLocaleDateString('en-US', {
+        weekday: 'long', month: 'long', day: 'numeric'
+      }) : '';
+      const speakerStr = lunch ? `${lunch.speaker_name} (${lunch.speaker_affiliation})` : '';
+
+      document.getElementById('manage-info').innerHTML = `${dateStr}<br>${speakerStr}`;
+      document.getElementById('edit-name').value = currentBooking.name;
+      document.getElementById('edit-email').value = currentBooking.email;
+      document.getElementById('edit-error').style.display = 'none';
+
+      document.getElementById('manage-entry-view').style.display = 'none';
+      document.getElementById('manage-detail-view').style.display = 'block';
+    }
+
+    async function updateBooking() {
+      const name = document.getElementById('edit-name').value.trim();
+      const email = document.getElementById('edit-email').value.trim();
+      const errEl = document.getElementById('edit-error');
+
+      if (!name || !email) {
+        errEl.textContent = 'Please fill in both fields.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      const { error } = await supabase
+        .from('signups')
+        .update({ name, email })
+        .eq('id', currentBooking.id)
+        .eq('cancel_token', currentBooking.cancel_token);
+
+      if (error) {
+        errEl.textContent = 'Could not update. Please try again.';
+        errEl.style.display = 'block';
+        return;
+      }
+
+      document.getElementById('manage-detail-view').style.display = 'none';
+      document.getElementById('manage-updated-view').style.display = 'block';
+    }
+
+    async function cancelBooking() {
+      if (!confirm('Are you sure you want to cancel your spot?')) return;
+
+      const { error } = await supabase
+        .from('signups')
+        .delete()
+        .eq('id', currentBooking.id)
+        .eq('cancel_token', currentBooking.cancel_token);
+
+      if (error) {
+        document.getElementById('edit-error').textContent = 'Could not cancel. Please try again.';
+        document.getElementById('edit-error').style.display = 'block';
+        return;
+      }
+
+      document.getElementById('manage-detail-view').style.display = 'none';
+      document.getElementById('manage-cancelled-view').style.display = 'block';
+
+      await loadCounts();
+      renderLunches();
+    }
+
+    // ========================
+    // MODAL UTILS
+    // ========================
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    // Close on overlay click
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) overlay.classList.remove('active');
+      });
+    });
+
+    // Close on Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+      }
+    });
+
+    // ========================
+    // GO
+    // ========================
+    init();
+  </script>
+</body>
+</html>
