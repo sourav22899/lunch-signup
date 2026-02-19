@@ -358,7 +358,7 @@
   <div class="header">
     <div class="header-label">Spring 2026</div>
     <h1>OM Seminar Lunch</h1>
-    <p>Sign up to join a small-group lunch with our visiting speakers. 5 spots each.</p>
+    <p>Sign up to join a small-group lunch with our visiting speakers. 4 spots each.</p>
   </div>
 
   <div class="container">
@@ -468,9 +468,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 
   <script>
-    // ========================
-    // CONFIG — Your Supabase credentials
-    // ========================
+  (function() {
     const SUPABASE_URL = 'https://raimjgnuadbpddvfrqen.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJhaW1qZ251YWRicGRkdmZycWVuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE0NjMzMDMsImV4cCI6MjA4NzAzOTMwM30.CjSbnKj524oknm7HtBfGhr74vqdKiSAPo1ba-hbZYTc';
 
@@ -791,10 +789,18 @@
       }
     });
 
-    // ========================
-    // GO
-    // ========================
+    // Expose functions for inline onclick handlers
+    window.openSignup = openSignup;
+    window.openManageModal = openManageModal;
+    window.closeModal = closeModal;
+    window.submitSignup = submitSignup;
+    window.copyToken = copyToken;
+    window.lookupBooking = lookupBooking;
+    window.updateBooking = updateBooking;
+    window.cancelBooking = cancelBooking;
+
     init();
+  })();
   </script>
 </body>
 </html>
