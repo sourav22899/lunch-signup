@@ -474,7 +474,7 @@
     const SUPABASE_URL = 'https://raimjgnuadbpddvfrqen.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJhaW1qZ251YWRicGRkdmZycWVuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzE0NjMzMDMsImV4cCI6MjA4NzAzOTMwM30.CjSbnKj524oknm7HtBfGhr74vqdKiSAPo1ba-hbZYTc';
 
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     // ========================
     // STATE
@@ -504,7 +504,7 @@
     }
 
     async function loadLunches() {
-      const { data, error } = await supabase
+      const { data, error } = await sb
         .from('lunches')
         .select('*')
         .order('date', { ascending: true });
@@ -512,7 +512,7 @@
     }
 
     async function loadCounts() {
-      const { data, error } = await supabase.rpc('get_lunch_counts');
+      const { data, error } = await sb.rpc('get_lunch_counts');
       signupCounts = {};
       if (data) {
         data.forEach(r => { signupCounts[r.lunch_id] = Number(r.signup_count); });
@@ -563,7 +563,7 @@
     // REALTIME
     // ========================
     function subscribeRealtime() {
-      supabase
+      sb
         .channel('signups-changes')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'signups' }, async () => {
           await loadCounts();
@@ -629,7 +629,7 @@
         return;
       }
 
-      const { data, error } = await supabase
+      const { data, error } = await sb
         .from('signups')
         .insert({ lunch_id: selectedLunchId, name, email })
         .select()
@@ -697,7 +697,7 @@
         return;
       }
 
-      const { data, error } = await supabase.rpc('get_signup_by_token', { token: tokenInput });
+      const { data, error } = await sb.rpc('get_signup_by_token', { token: tokenInput });
 
       if (error || !data || data.length === 0) {
         errEl.textContent = 'No booking found for this token.';
@@ -732,7 +732,7 @@
         return;
       }
 
-      const { error } = await supabase
+      const { error } = await sb
         .from('signups')
         .update({ name, email })
         .eq('id', currentBooking.id)
@@ -751,7 +751,7 @@
     async function cancelBooking() {
       if (!confirm('Are you sure you want to cancel your spot?')) return;
 
-      const { error } = await supabase
+      const { error } = await sb
         .from('signups')
         .delete()
         .eq('id', currentBooking.id)
